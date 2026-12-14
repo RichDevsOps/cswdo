@@ -2,8 +2,9 @@ export type User = {
     id: number;
     name: string;
     email: string;
-    role?: 'super_admin' | 'cswdo_admin' | 'welfare_officer' | 'barangay_captain' | 'barangay_staff' | string;
+    role?: 'super_admin' | 'cswdo_admin' | 'welfare_officer' | 'barangay_captain' | 'barangay_staff' | 'youth' | string;
     barangay_id?: number | null;
+    birthdate?: string | null;
     barangay?: {
         id: number;
         name: string;

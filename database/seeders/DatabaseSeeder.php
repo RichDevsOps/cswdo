@@ -63,38 +63,6 @@ class DatabaseSeeder extends Seeder
     {
         $settings = [
             [
-                'key' => 'per_capita_poverty_threshold',
-                'label' => 'PSA Digos City / Region XI Monthly Per-Capita Poverty Threshold',
-                'value' => 2969.00,
-                'unit' => 'PHP / person / month',
-                'category' => 'PSA Poverty Benchmarks',
-                'description' => 'Official Philippine Statistics Authority poverty threshold per capita for Davao del Sur (Digos City urban/rural weighted average).',
-            ],
-            [
-                'key' => 'per_capita_food_threshold',
-                'label' => 'PSA Digos City / Region XI Monthly Per-Capita Food (Subsistence) Threshold',
-                'value' => 2072.00,
-                'unit' => 'PHP / person / month',
-                'category' => 'PSA Poverty Benchmarks',
-                'description' => 'Minimum expenditure required to satisfy basic nutritional food intake needs per individual.',
-            ],
-            [
-                'key' => 'monthly_family_poverty_threshold',
-                'label' => 'Digos City Monthly Poverty Threshold for Family of 5',
-                'value' => 14845.00,
-                'unit' => 'PHP / family / month',
-                'category' => 'PSA Poverty Benchmarks',
-                'description' => 'Threshold below which a reference household of 5 members is classified as living in income poverty.',
-            ],
-            [
-                'key' => 'monthly_family_food_threshold',
-                'label' => 'Digos City Monthly Food Subsistence Threshold for Family of 5',
-                'value' => 10360.00,
-                'unit' => 'PHP / family / month',
-                'category' => 'PSA Poverty Benchmarks',
-                'description' => 'Monthly income needed to meet standard 2,000 kilocalorie daily energy requirement for a family of 5.',
-            ],
-            [
                 'key' => 'minor_age_min',
                 'label' => 'Minor Youth Minimum Age Bracket',
                 'value' => 15.00,
@@ -127,22 +95,49 @@ class DatabaseSeeder extends Seeder
                 'description' => 'Upper bound definition of youth according to Republic Act 8044 (Youth in Nation-Building Act).',
             ],
             [
-                'key' => 'xgboost_high_priority_cut',
-                'label' => 'XGBoost High Priority Probability Threshold',
-                'value' => 0.50,
-                'unit' => 'Probability Ratio',
-                'category' => 'Machine Learning Parameters',
-                'description' => 'Ensemble probability score threshold above which a household is automatically triaged to High Priority.',
+                'key' => 'af_poverty_cutoff',
+                'label' => 'Multidimensional deprivation cutoff',
+                'value' => 0.3333,
+                'unit' => 'Weighted share (0–1)',
+                'category' => 'MPI Decision Support',
+                'description' => 'Provisional multidimensional poverty cutoff. Confirm the value against the approved PSA/CBMS methodology before operational use.',
             ],
             [
-                'key' => 'xgboost_moderate_priority_cut',
-                'label' => 'XGBoost Moderate Priority Cut-off Score',
-                'value' => 0.35,
-                'unit' => 'Probability Ratio',
-                'category' => 'Machine Learning Parameters',
-                'description' => 'Ensemble probability score cut-off for Moderate Priority classification.',
+                'key' => 'af_moderate_priority_cutoff',
+                'label' => 'Moderate priority cutoff',
+                'value' => 0.25,
+                'unit' => 'Weighted share (0–1)',
+                'category' => 'MPI Decision Support',
+                'description' => 'Provisional deterministic priority threshold; confirm with CSWDO before operational use.',
+            ],
+            [
+                'key' => 'af_high_priority_cutoff',
+                'label' => 'High priority cutoff',
+                'value' => 0.50,
+                'unit' => 'Weighted share (0–1)',
+                'category' => 'MPI Decision Support',
+                'description' => 'Provisional deterministic priority threshold; confirm with CSWDO before operational use.',
             ],
         ];
+
+        foreach (config('poverty.indicators', []) as $indicator => $definition) {
+            $settings[] = [
+                'key' => "af_indicator_weight_{$indicator}",
+                'label' => "Relative indicator weight: {$indicator}",
+                'value' => $definition['default_weight'],
+                'unit' => 'Relative weight',
+                'category' => 'MPI Decision Support',
+                'description' => 'Provisional relative weight. All configured indicator weights are normalized to a total of 1.0 when scoring; confirm values against the approved PSA/CBMS methodology before operational use.',
+            ];
+            $settings[] = [
+                'key' => "af_deprivation_cutoff_{$indicator}",
+                'label' => "Deprivation cutoff: {$indicator}",
+                'value' => $definition['default_cutoff'],
+                'unit' => 'Severity cutoff (0–1)',
+                'category' => 'MPI Decision Support',
+                'description' => "Answers with a configured severity at or above this cutoff trigger the {$indicator} deprivation flag. Confirm the cutoff against the approved PSA/CBMS methodology before operational use.",
+            ];
+        }
 
         foreach ($settings as $s) {
             PovertyThresholdSetting::updateOrCreate(['key' => $s['key']], $s);
@@ -342,6 +337,41 @@ class DatabaseSeeder extends Seeder
                     'barangay_id' => $aplaya->id,
                     'position_title' => 'Barangay Profiling Focal Person',
                     'phone_number' => '0917-800-0007',
+                    'is_active' => true,
+                    'email_verified_at' => now(),
+                ]
+            );
+        }
+
+        // Demo Youth Users (Ages 15-17 and 18-30)
+        if ($cogon) {
+            User::updateOrCreate(
+                ['email' => 'youth.minor@digos.gov.ph'],
+                [
+                    'name' => 'Angela Mae Reyes',
+                    'password' => $password,
+                    'role' => 'youth',
+                    'barangay_id' => $cogon->id,
+                    'birthdate' => now()->subYears(16)->toDateString(),
+                    'position_title' => null,
+                    'phone_number' => '0917-800-0101',
+                    'is_active' => true,
+                    'email_verified_at' => now(),
+                ]
+            );
+        }
+
+        if ($tres) {
+            User::updateOrCreate(
+                ['email' => 'youth.adult@digos.gov.ph'],
+                [
+                    'name' => 'Mark Anthony Bautista',
+                    'password' => $password,
+                    'role' => 'youth',
+                    'barangay_id' => $tres->id,
+                    'birthdate' => now()->subYears(22)->toDateString(),
+                    'position_title' => null,
+                    'phone_number' => '0917-800-0102',
                     'is_active' => true,
                     'email_verified_at' => now(),
                 ]

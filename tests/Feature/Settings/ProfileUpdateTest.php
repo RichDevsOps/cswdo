@@ -20,6 +20,8 @@ test('profile information can be updated', function () {
         ->patch(route('profile.update'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'position_title' => 'Social Worker',
+            'phone_number' => '09171234567',
         ]);
 
     $response
@@ -30,6 +32,8 @@ test('profile information can be updated', function () {
 
     expect($user->name)->toBe('Test User');
     expect($user->email)->toBe('test@example.com');
+    expect($user->position_title)->toBe('Social Worker');
+    expect($user->phone_number)->toBe('09171234567');
     expect($user->email_verified_at)->toBeNull();
 });
 
@@ -64,7 +68,7 @@ test('user can delete their account', function () {
         ->assertRedirect(route('home'));
 
     $this->assertGuest();
-    expect($user->fresh())->toBeNull();
+    expect(User::withTrashed()->findOrFail($user->id)->trashed())->toBeTrue();
 });
 
 test('correct password must be provided to delete account', function () {

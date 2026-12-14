@@ -37,6 +37,10 @@ class EnsureRole
             abort(403, 'Unauthorized access to this module.');
         }
 
+        if (in_array($user->role, ['barangay_captain', 'barangay_staff'], true) && $user->barangay_id === null) {
+            abort(403, 'Your account must be assigned to a barangay before using this module.');
+        }
+
         return $next($request);
     }
 }

@@ -18,11 +18,11 @@ export function UserInfo({
         <>
             <Avatar className="h-8 w-8 overflow-hidden rounded-full ring-1 ring-border">
                 <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="rounded-lg bg-emerald-600 font-semibold text-white dark:bg-emerald-700">
+                <AvatarFallback className="rounded-lg bg-[#294D9C] font-semibold text-white dark:bg-[#1E3875]">
                     {getInitials(user.name)}
                 </AvatarFallback>
             </Avatar>
-            <div className="grid flex-1 text-left text-sm leading-tight">
+            <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
                 <span className="truncate font-medium">{user.name}</span>
                 <span className="truncate text-xs font-normal text-muted-foreground">
                     {showEmail ? user.email : subLabel}

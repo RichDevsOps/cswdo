@@ -9,6 +9,7 @@ import {
     Users,
 } from 'lucide-react';
 import { useState } from 'react';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -74,6 +75,8 @@ export default function ProgramsIndex({ programs, filters }: ProgramsPageProps) 
 
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [editingProgram, setEditingProgram] = useState<ProgramItem | null>(null);
+    const [deletingProgram, setDeletingProgram] = useState<ProgramItem | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const form = useForm({
         name: '',
@@ -141,9 +144,19 @@ export default function ProgramsIndex({ programs, filters }: ProgramsPageProps) 
     };
 
     const handleDelete = (p: ProgramItem) => {
-        if (confirm(`Delete program category "${p.name}"?`)) {
-            router.delete(`/admin/programs/${p.id}`);
-        }
+        setDeletingProgram(p);
+    };
+
+    const confirmDelete = () => {
+        if (!deletingProgram) return;
+        setIsDeleting(true);
+        router.delete(`/admin/programs/${deletingProgram.id}`, {
+            preserveScroll: true,
+            onFinish: () => {
+                setIsDeleting(false);
+                setDeletingProgram(null);
+            },
+        });
     };
 
     return (
@@ -564,6 +577,20 @@ export default function ProgramsIndex({ programs, filters }: ProgramsPageProps) 
                     </form>
                 </DialogContent>
             </Dialog>
+
+            <ConfirmDialog
+                open={deletingProgram !== null}
+                onOpenChange={(open) => {
+                    if (!open && !isDeleting) {
+                        setDeletingProgram(null);
+                    }
+                }}
+                title="Delete program category?"
+                description={`Are you sure you want to delete "${deletingProgram?.name ?? ''}"? Existing survey references will remain, but it will no longer be available for new assignments.`}
+                confirmLabel="Delete Program"
+                processing={isDeleting}
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }

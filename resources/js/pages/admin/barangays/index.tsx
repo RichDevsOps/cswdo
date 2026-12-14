@@ -8,6 +8,7 @@ import {
     Users,
 } from 'lucide-react';
 import { useState } from 'react';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -71,6 +72,8 @@ export default function BarangaysIndex({ barangays, districts, filters }: Barang
     const [selectedDistrict, setSelectedDistrict] = useState(filters.district_zone || 'all');
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [editingBarangay, setEditingBarangay] = useState<BarangayItem | null>(null);
+    const [deletingBarangay, setDeletingBarangay] = useState<BarangayItem | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const form = useForm({
         name: '',
@@ -132,16 +135,26 @@ export default function BarangaysIndex({ barangays, districts, filters }: Barang
     };
 
     const handleDelete = (b: BarangayItem) => {
-        if (confirm(`Remove "${b.name}" from the master list?`)) {
-            router.delete(`/admin/barangays/${b.id}`);
-        }
+        setDeletingBarangay(b);
+    };
+
+    const confirmDelete = () => {
+        if (!deletingBarangay) return;
+        setIsDeleting(true);
+        router.delete(`/admin/barangays/${deletingBarangay.id}`, {
+            preserveScroll: true,
+            onFinish: () => {
+                setIsDeleting(false);
+                setDeletingBarangay(null);
+            },
+        });
     };
 
     return (
         <>
             <Head title="Barangay Master List - Digos City" />
 
-            <div className="flex flex-col gap-6 p-6">
+            <div className="flex flex-col gap-6 p-4 sm:p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Digos City Barangay Master List</h1>
@@ -203,7 +216,7 @@ export default function BarangaysIndex({ barangays, districts, filters }: Barang
                 <Card className="border-border/60">
                     <CardHeader className="flex flex-row items-center justify-between pb-3">
                         <div>
-                            <CardTitle className="text-base">26 Digos City Barangays</CardTitle>
+                            <CardTitle className="text-base">{barangays.total} Digos City Barangays</CardTitle>
                             <CardDescription>
                                 Consolidated master lists with active profiling counts
                             </CardDescription>
@@ -457,6 +470,20 @@ export default function BarangaysIndex({ barangays, districts, filters }: Barang
                     </form>
                 </DialogContent>
             </Dialog>
+
+            <ConfirmDialog
+                open={deletingBarangay !== null}
+                onOpenChange={(open) => {
+                    if (!open && !isDeleting) {
+                        setDeletingBarangay(null);
+                    }
+                }}
+                title="Remove barangay?"
+                description={`Are you sure you want to remove "${deletingBarangay?.name ?? ''}" from the Digos City master list? This action cannot be undone.`}
+                confirmLabel="Delete Barangay"
+                processing={isDeleting}
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }

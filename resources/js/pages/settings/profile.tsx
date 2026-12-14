@@ -1,5 +1,4 @@
 import { Form, Head, usePage } from '@inertiajs/react';
-import { Link } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
@@ -9,20 +8,24 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
-import { send } from '@/routes/verification';
+
+type BarangayOption = {
+    id: number;
+    name: string;
+    code: string;
+};
 
 type PageProps = {
     auth: Auth;
+    barangays?: BarangayOption[];
 };
 
-export default function Profile({
-    mustVerifyEmail,
-    status,
-}: {
-    mustVerifyEmail: boolean;
-    status?: string;
-}) {
+export default function Profile({ barangays = [] }: { barangays?: BarangayOption[] }) {
     const { auth } = usePage<PageProps>().props;
+    const isYouth = auth.user.role === 'youth';
+    const formattedBirthdate = auth.user.birthdate
+        ? String(auth.user.birthdate).slice(0, 10)
+        : '';
 
     return (
         <>
@@ -34,7 +37,7 @@ export default function Profile({
                 <Heading
                     variant="small"
                     title="Profile"
-                    description="Update your name and email address"
+                    description="Update your name, email address, position, and phone number"
                 />
 
                 <Form
@@ -85,30 +88,103 @@ export default function Profile({
                                 />
                             </div>
 
-                            {mustVerifyEmail &&
-                                auth.user.email_verified_at === null && (
-                                    <div>
-                                        <p className="-mt-4 text-sm text-muted-foreground">
-                                            Your email address is unverified.{' '}
-                                            <Link
-                                                href={send()}
-                                                as="button"
-                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                            >
-                                                Click here to re-send the
-                                                verification email.
-                                            </Link>
-                                        </p>
+                            {!isYouth && (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="position_title">
+                                        Position / designation
+                                    </Label>
 
-                                        {status ===
-                                            'verification-link-sent' && (
-                                            <div className="mt-2 text-sm font-medium text-green-600">
-                                                A new verification link has been
-                                                sent to your email address.
-                                            </div>
-                                        )}
+                                    <Input
+                                        id="position_title"
+                                        className="mt-1 block w-full"
+                                        defaultValue={
+                                            auth.user.position_title ?? ''
+                                        }
+                                        name="position_title"
+                                        autoComplete="organization-title"
+                                        placeholder="Position or designation"
+                                    />
+
+                                    <InputError
+                                        className="mt-2"
+                                        message={errors.position_title}
+                                    />
+                                </div>
+                            )}
+
+                            {isYouth && (
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="birthdate">
+                                            Birthdate
+                                        </Label>
+                                        <Input
+                                            id="birthdate"
+                                            type="date"
+                                            name="birthdate"
+                                            defaultValue={formattedBirthdate}
+                                            className="mt-1 block w-full"
+                                        />
+                                        <InputError
+                                            className="mt-2"
+                                            message={errors.birthdate}
+                                        />
                                     </div>
-                                )}
+
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="barangay_id">
+                                            Barangay
+                                        </Label>
+                                        <select
+                                            id="barangay_id"
+                                            name="barangay_id"
+                                            defaultValue={
+                                                auth.user.barangay_id
+                                                    ? String(auth.user.barangay_id)
+                                                    : ''
+                                            }
+                                            className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                                        >
+                                            <option value="" disabled>
+                                                Select barangay
+                                            </option>
+                                            {barangays.map((b) => (
+                                                <option
+                                                    key={b.id}
+                                                    value={String(b.id)}
+                                                >
+                                                    {b.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        <InputError
+                                            className="mt-2"
+                                            message={errors.barangay_id}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="phone_number">
+                                    Phone number
+                                </Label>
+
+                                <Input
+                                    id="phone_number"
+                                    type="tel"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.phone_number ?? ''}
+                                    name="phone_number"
+                                    autoComplete="tel"
+                                    placeholder="Phone number"
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.phone_number}
+                                />
+                            </div>
 
                             <div className="flex items-center gap-4">
                                 <Button

@@ -53,6 +53,32 @@ test('users can not authenticate with invalid password', function () {
     $this->assertGuest();
 });
 
+test('deactivated users cannot authenticate', function () {
+    $user = User::factory()->create(['is_active' => false]);
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $response->assertSessionHasErrors('email');
+    $this->assertGuest();
+});
+
+test('deactivated users are logged out on their next authenticated request', function () {
+    $user = User::factory()->create(['is_active' => true]);
+    $this->actingAs($user);
+
+    User::query()->whereKey($user->id)->update(['is_active' => false]);
+    $user->refresh();
+
+    $response = $this->get(route('dashboard'));
+
+    $response->assertRedirect(route('login'));
+    $response->assertSessionHasErrors('email');
+    $this->assertGuest();
+});
+
 test('users can logout', function () {
     $user = User::factory()->create();
 

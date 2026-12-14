@@ -16,7 +16,9 @@ class UserController extends Controller
 {
     public function index(Request $request): Response
     {
-        $query = User::with('barangay')->latest();
+        $query = User::with('barangay')
+            ->when($request->boolean('include_deleted'), fn ($query) => $query->withTrashed())
+            ->latest();
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -44,7 +46,16 @@ class UserController extends Controller
         return Inertia::render('admin/users/index', [
             'users' => $users,
             'barangays' => $barangays,
-            'filters' => $request->only(['search', 'role', 'barangay_id', 'is_active']),
+            'filters' => $request->only(['search', 'role', 'barangay_id', 'is_active', 'include_deleted']),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('admin/users/create', [
+            'barangays' => Barangay::where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'code']),
         ]);
     }
 
@@ -54,9 +65,9 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
-            'role' => ['required', 'string', Rule::in(['super_admin', 'cswdo_admin', 'welfare_officer', 'barangay_captain', 'barangay_staff'])],
+            'role' => ['required', 'string', Rule::in(['super_admin', 'cswdo_admin', 'welfare_officer', 'barangay_captain', 'barangay_staff', 'youth'])],
             'barangay_id' => [
-                Rule::requiredIf(fn () => in_array($request->input('role'), ['barangay_captain', 'barangay_staff'], true)),
+                Rule::requiredIf(fn () => in_array($request->input('role'), ['barangay_captain', 'barangay_staff', 'youth'], true)),
                 'nullable',
                 'exists:barangays,id',
             ],
@@ -70,7 +81,7 @@ class UserController extends Controller
 
         User::create($validated);
 
-        return redirect()->back()->with('success', 'User account created successfully.');
+        return redirect()->route('admin.users.index')->with('success', 'User account created successfully.');
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -79,15 +90,15 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:8'],
-            'role' => ['required', 'string', Rule::in(['super_admin', 'cswdo_admin', 'welfare_officer', 'barangay_captain', 'barangay_staff'])],
+            'role' => ['required', 'string', Rule::in(['super_admin', 'cswdo_admin', 'welfare_officer', 'barangay_captain', 'barangay_staff', 'youth'])],
             'barangay_id' => [
-                Rule::requiredIf(fn () => in_array($request->input('role'), ['barangay_captain', 'barangay_staff'], true)),
+                Rule::requiredIf(fn () => in_array($request->input('role'), ['barangay_captain', 'barangay_staff', 'youth'], true)),
                 'nullable',
                 'exists:barangays,id',
             ],
             'position_title' => ['nullable', 'string', 'max:255'],
             'phone_number' => ['nullable', 'string', 'max:50'],
-            'is_active' => ['boolean'],
+            'is_active' => ['sometimes', 'boolean'],
         ]);
 
         if (! empty($validated['password'])) {
@@ -96,7 +107,9 @@ class UserController extends Controller
             unset($validated['password']);
         }
 
-        $validated['is_active'] = $request->boolean('is_active', true);
+        if ($request->has('is_active')) {
+            $validated['is_active'] = $request->boolean('is_active');
+        }
 
         $user->update($validated);
 
@@ -114,6 +127,15 @@ class UserController extends Controller
         return redirect()->back()->with('success', "Account {$status} successfully.");
     }
 
+    public function restore(User $user): RedirectResponse
+    {
+        abort_unless($user->trashed(), 404);
+
+        $user->restore();
+
+        return redirect()->back()->with('success', 'User account restored successfully.');
+    }
+
     public function destroy(User $user): RedirectResponse
     {
         if ($user->id === auth()->id()) {
@@ -122,6 +144,6 @@ class UserController extends Controller
 
         $user->delete();
 
-        return redirect()->back()->with('success', 'User account deleted successfully.');
+        return redirect()->back()->with('success', 'User account moved to deleted accounts.');
     }
 }

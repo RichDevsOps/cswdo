@@ -17,6 +17,23 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->profileRules($this->user()->id);
+        $isYouth = $this->user()?->role === 'youth';
+
+        return [
+            ...$this->profileRules($this->user()->id),
+            'position_title' => ['nullable', 'string', 'max:255'],
+            'phone_number' => ['nullable', 'string', 'max:50'],
+            'birthdate' => [
+                'nullable',
+                'date',
+                ...($isYouth
+                    ? [
+                        'before_or_equal:'.today()->subYears(15)->toDateString(),
+                        'after:'.today()->subYears(31)->toDateString(),
+                    ]
+                    : []),
+            ],
+            'barangay_id' => ['nullable', 'integer', 'exists:barangays,id'],
+        ];
     }
 }

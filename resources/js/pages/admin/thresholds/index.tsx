@@ -3,7 +3,6 @@ import {
     Edit3,
     HelpCircle,
     Info,
-    PhilippinePeso,
     Scale,
     Sliders,
     Sparkles,
@@ -43,7 +42,7 @@ interface ThresholdsPageProps {
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
     { title: 'Super Admin', href: '/admin/users' },
-    { title: 'DSWD & PSA Poverty Thresholds', href: '/admin/thresholds' },
+    { title: 'MPI Decision Parameters', href: '/admin/thresholds' },
 ];
 
 export default function ThresholdsIndex({ settings, categories }: ThresholdsPageProps) {
@@ -76,13 +75,16 @@ export default function ThresholdsIndex({ settings, categories }: ThresholdsPage
 
     return (
         <>
-            <Head title="DSWD & PSA Poverty Thresholds - Super Admin" />
+            <Head title="MPI Decision Parameters - Super Admin" />
 
             <div className="flex flex-col gap-6 p-6">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">DSWD & PSA Poverty Threshold Parameters</h1>
+                    <h1 className="text-2xl font-bold tracking-tight">MPI / CBMS Decision Parameters</h1>
                     <p className="text-sm text-muted-foreground">
-                        Super Admin Objectives 1.2 & 1.3: Official Philippine Statistics Authority (PSA) poverty benchmarks, youth age brackets, and XGBoost cut-off scores.
+                    Configure non-monetary indicator weights, deprivation cutoffs, age brackets, and deterministic priority thresholds.
+                    </p>
+                    <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">
+                        Indicator weights are normalized to a total of 1.0 when scored. Seeded values are provisional and must be confirmed against the approved PSA / CBMS methodology.
                     </p>
                 </div>
 
@@ -95,7 +97,7 @@ export default function ThresholdsIndex({ settings, categories }: ThresholdsPage
                                     {category}
                                 </CardTitle>
                                 <CardDescription>
-                                    Reference parameters utilized by the XGBoost preprocessing and youth classification pipelines
+                                Parameters used to calculate weighted deprivation scores and route needs to configured programs.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="divide-y divide-border/60 p-0">
@@ -116,11 +118,7 @@ export default function ThresholdsIndex({ settings, categories }: ThresholdsPage
                                         <div className="flex items-center gap-4">
                                             <div className="text-right">
                                                 <div className="text-lg font-bold text-foreground">
-                                                    {s.unit.includes('PHP') ? (
-                                                        <span>₱{Number(s.value).toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
-                                                    ) : (
-                                                        <span>{s.value}</span>
-                                                    )}
+                                                    <span>{Number(s.value).toFixed(6).replace(/0+$/, '').replace(/\.$/, '')}</span>
                                                 </div>
                                                 <div className="text-xs text-muted-foreground">{s.unit}</div>
                                             </div>
@@ -148,7 +146,7 @@ export default function ThresholdsIndex({ settings, categories }: ThresholdsPage
                     <DialogHeader>
                         <DialogTitle>Adjust Parameter: {editingSetting?.label}</DialogTitle>
                         <DialogDescription>
-                            Updating this benchmark affects household preprocessing and XGBoost vulnerability scoring across Digos City.
+                            Confirm each value against the applicable CSWDO and Philippine Statistics Authority methodology before operational use.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -183,7 +181,7 @@ export default function ThresholdsIndex({ settings, categories }: ThresholdsPage
                                 Cancel
                             </Button>
                             <Button type="submit" disabled={form.processing} className="bg-emerald-600 text-white hover:bg-emerald-700">
-                                Save Threshold
+                                Save Parameter
                             </Button>
                         </DialogFooter>
                     </form>

@@ -1,10 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    ArrowRight,
-    LogIn,
-    MapPin,
-} from 'lucide-react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import ThemeToggle from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import type { SharedData } from '@/types';
@@ -17,9 +12,9 @@ export default function Welcome() {
         <>
             <Head title="City Social Welfare and Development Office - Digos City" />
 
-            <div className="relative min-h-screen text-slate-900 dark:text-slate-100 selection:bg-[#BC2122] selection:text-white bg-slate-950 transition-colors duration-500">
+            <div className="relative min-h-screen bg-slate-950 text-slate-900 transition-colors duration-500 selection:bg-[#BC2122] selection:text-white dark:text-slate-100">
                 {/* Landing Page Background: Clean Digos City Hall with Dark Fade */}
-                <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden transition-all duration-700">
+                <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-all duration-700">
                     <img
                         src="/images/landing-page.jpg?v=2"
                         alt="City Government of Digos Hall"
@@ -36,7 +31,7 @@ export default function Welcome() {
                 {/* Main Foreground Container */}
                 <div className="relative z-10 flex min-h-screen flex-col justify-between">
                     {/* Top Nav: Collaborative Logos + Smooth Motion Dark Mode Toggle + Sign In / Sign Up */}
-                    <header className="sticky top-0 z-50 border-b border-slate-200/80 dark:border-white/10 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md shadow-xs transition-colors duration-300">
+                    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 shadow-xs backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-slate-950/85">
                         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
                             <div className="flex items-center gap-3.5">
                                 {/* Joint Collaboration Badge: Digos Seal & CSWDO Logo */}
@@ -56,14 +51,15 @@ export default function Welcome() {
                                     />
                                 </div>
                                 <div>
-                                    <div className="text-base font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+                                    <div className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900 dark:text-white">
                                         <span>CSWDO Digos City</span>
-                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#BC2122] text-white tracking-wide">
+                                        <span className="inline-flex items-center rounded bg-[#BC2122] px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white">
                                             CSWDO
                                         </span>
                                     </div>
-                                    <div className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-                                        City Social Welfare &amp; Development Office &bull; Digos City
+                                    <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                                        City Social Welfare &amp; Development
+                                        Office &bull; Digos City
                                     </div>
                                 </div>
                             </div>
@@ -77,10 +73,11 @@ export default function Welcome() {
                                 {user ? (
                                     <Button
                                         asChild
-                                        className="bg-[#294D9C] hover:bg-[#1E3875] text-white font-semibold text-sm shadow-sm transition"
+                                        className="bg-[#294D9C] text-sm font-semibold text-white shadow-sm transition hover:bg-[#1E3875]"
                                     >
                                         <Link href="/dashboard">
-                                            Dashboard <ArrowRight className="ml-1.5 size-4" />
+                                            Dashboard{' '}
+                                            <ArrowRight className="ml-1.5 size-4" />
                                         </Link>
                                     </Button>
                                 ) : (
@@ -88,18 +85,18 @@ export default function Welcome() {
                                         <Button
                                             asChild
                                             variant="ghost"
-                                            className="text-slate-700 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-200 dark:hover:text-white dark:hover:bg-white/10 font-semibold text-sm transition"
+                                            className="text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
                                         >
-                                            <Link href="/login">
-                                                Sign In
+                                            <Link href="/login" viewTransition>
+                                                Login
                                             </Link>
                                         </Button>
                                         <Button
                                             asChild
-                                            className="bg-[#294D9C] hover:bg-[#1E3875] text-white font-semibold text-sm shadow-sm transition"
+                                            className="bg-[#294D9C] text-sm font-semibold text-white shadow-sm transition hover:bg-[#1E3875]"
                                         >
-                                            <Link href="/register">
-                                                Sign Up
+                                            <Link href="/register" viewTransition>
+                                                Register
                                             </Link>
                                         </Button>
                                     </>
@@ -109,13 +106,12 @@ export default function Welcome() {
                     </header>
 
                     {/* Hero Section */}
-                    <section className="relative overflow-hidden px-6 py-12 flex-1 flex flex-col justify-center">
-                        <div className="relative mx-auto max-w-4xl text-center space-y-6">
+                    <section className="relative flex flex-1 flex-col justify-center overflow-hidden px-6 py-12">
+                        <div className="relative mx-auto max-w-4xl space-y-6 text-center">
                             {/* Hero Middle: Single CSWDO Logo */}
                             <div className="mx-auto flex justify-center">
-                                <div className="flex size-28 sm:size-32 items-center justify-center rounded-3xl bg-white p-3.5 shadow-2xl ring-4 ring-[#FFDB31] shadow-black/30 transition-transform hover:scale-105">
+                                <div className="flex size-28 items-center justify-center rounded-3xl bg-white p-3.5 shadow-2xl ring-4 shadow-black/30 ring-[#FFDB31] transition-transform hover:scale-105 sm:size-32">
                                     <img
-                                        src="/images/cswdo-logo.png"
                                         src="/images/cswdo-logo.png?v=3"
                                         alt="Official CSWDO Digos City Logo"
                                         className="size-full object-contain"
@@ -125,17 +121,23 @@ export default function Welcome() {
 
                             {/* Location Tag */}
                             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/60 px-4 py-1.5 text-xs font-semibold text-[#FFDB31] shadow-md backdrop-blur-md">
-                                <MapPin className="size-3.5 text-[#FFDB31]" /> City Government of Digos &bull; CSWDO Digos &bull; 26 Barangays
+                                <MapPin className="size-3.5 text-[#FFDB31]" />{' '}
+                                City Government of Digos &bull; CSWDO Digos
+                                &bull; 26 Barangays
                             </div>
 
-                            <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
-                                City Social Welfare &amp; Development Office System
+                            <h1 className="text-4xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)] sm:text-6xl">
+                                City Social Welfare &amp; Development Office
+                                System
                             </h1>
 
-                            <p className="mx-auto max-w-2xl text-base text-slate-100 sm:text-lg font-normal leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
-                                An automated socioeconomic profiling and decision-support platform powered by the{' '}
-                                <span className="text-[#FFDB31] font-bold">XGBoost Tabular Classification Algorithm</span>{' '}
-                                calibrated with official PSA and DSWD poverty thresholds.
+                            <p className="mx-auto max-w-2xl text-base leading-relaxed font-normal text-slate-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] sm:text-lg">
+                                A youth-led socioeconomic profiling and
+                                decision-support platform using deterministic{' '}
+                                <span className="font-bold text-[#FFDB31]">
+                                    Alkire–Foster scoring and rules
+                                </span>{' '}
+                                and CSWDO-reviewed intervention referrals.
                             </p>
 
                             <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
@@ -143,10 +145,11 @@ export default function Welcome() {
                                     <Button
                                         asChild
                                         size="lg"
-                                        className="bg-[#294D9C] hover:bg-[#1E3875] text-white px-8 py-5 text-base font-semibold shadow-lg shadow-black/40 transition"
+                                        className="bg-[#294D9C] px-8 py-5 text-base font-semibold text-white shadow-lg shadow-black/40 transition hover:bg-[#1E3875]"
                                     >
                                         <Link href="/dashboard">
-                                            Open Dashboard <ArrowRight className="ml-2 size-5" />
+                                            Open Dashboard{' '}
+                                            <ArrowRight className="ml-2 size-5" />
                                         </Link>
                                     </Button>
                                 ) : (
@@ -154,20 +157,21 @@ export default function Welcome() {
                                         <Button
                                             asChild
                                             size="lg"
-                                            className="bg-[#294D9C] hover:bg-[#1E3875] text-white px-8 py-5 text-base font-semibold shadow-lg shadow-black/40 transition"
+                                            className="bg-[#294D9C] px-8 py-5 text-base font-semibold text-white shadow-lg shadow-black/40 transition hover:bg-[#1E3875]"
                                         >
-                                            <Link href="/login">
-                                                Sign In <ArrowRight className="ml-2 size-5" />
+                                            <Link href="/login" viewTransition>
+                                                Login{' '}
+                                                <ArrowRight className="ml-2 size-5" />
                                             </Link>
                                         </Button>
                                         <Button
                                             asChild
                                             size="lg"
                                             variant="outline"
-                                            className="border-white/30 bg-white/10 hover:bg-white/20 text-white px-8 py-5 text-base font-semibold shadow-md backdrop-blur-sm transition"
+                                            className="border-white/30 bg-white/10 px-8 py-5 text-base font-semibold text-white shadow-md backdrop-blur-sm transition hover:bg-white/20"
                                         >
-                                            <Link href="/register">
-                                                Sign Up
+                                            <Link href="/register" viewTransition>
+                                                Register
                                             </Link>
                                         </Button>
                                     </>
@@ -177,14 +181,30 @@ export default function Welcome() {
                     </section>
 
                     {/* Footer with Collaborative Dual Logos */}
-                    <footer className="border-t border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-950/80 py-6 text-center text-xs text-slate-600 dark:text-slate-400 backdrop-blur-md flex flex-col items-center gap-2 mt-auto transition-colors duration-300">
-                        <div className="flex items-center gap-2.5 bg-white/90 dark:bg-white/10 rounded-full px-3.5 py-1.5 ring-1 ring-slate-200 dark:ring-white/15 shadow-xs">
-                            <img src="/images/digos-logo.png" alt="Digos Seal" className="size-5 object-contain" />
-                            <span className="text-slate-400 font-bold">&times;</span>
-                            <img src="/images/cswdo-logo.png?v=3" alt="CSWDO Logo" className="size-5 object-contain" />
-                            <span className="font-semibold text-slate-800 dark:text-slate-200 ml-1">City Social Welfare &amp; Development Office &bull; Digos City</span>
+                    <footer className="mt-auto flex flex-col items-center gap-2 border-t border-slate-200/80 bg-white/80 py-6 text-center text-xs text-slate-600 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-slate-950/80 dark:text-slate-400">
+                        <div className="flex items-center gap-2.5 rounded-full bg-white/90 px-3.5 py-1.5 shadow-xs ring-1 ring-slate-200 dark:bg-white/10 dark:ring-white/15">
+                            <img
+                                src="/images/digos-logo.png"
+                                alt="Digos Seal"
+                                className="size-5 object-contain"
+                            />
+                            <span className="font-bold text-slate-400">
+                                &times;
+                            </span>
+                            <img
+                                src="/images/cswdo-logo.png?v=3"
+                                alt="CSWDO Logo"
+                                className="size-5 object-contain"
+                            />
+                            <span className="ml-1 font-semibold text-slate-800 dark:text-slate-200">
+                                City Social Welfare &amp; Development Office
+                                &bull; Digos City
+                            </span>
                         </div>
-                        <div>City Government of Digos &bull; Province of Davao del Sur</div>
+                        <div>
+                            City Government of Digos &bull; Province of Davao
+                            del Sur
+                        </div>
                     </footer>
                 </div>
             </div>
